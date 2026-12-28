@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+:root {
+  --mist: #62c8d4;
+  --bg: #090a08;
+  --surface: #0d1214;
+  --text: #dff3f6;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(98, 200, 212, 0.28);
+  color: #f1fbfc;
+}
