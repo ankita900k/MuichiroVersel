@@ -5,5 +5,3 @@ out
 .vercel
 npm-debug.log*
 
-.env
-.env.*
