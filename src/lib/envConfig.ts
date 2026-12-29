@@ -56,6 +56,18 @@ export type FaqItem = {
   answer: string;
 };
 
+export type MilestoneItem = {
+  title: string;
+  category: string;
+  year: string;
+};
+
+export type TestimonialItem = {
+  quote: string;
+  author: string;
+  role: string;
+};
+
 export type PortfolioConfig = {
   site: {
     title: string;
@@ -86,6 +98,7 @@ export type PortfolioConfig = {
     featuredSubtitle: string;
     featuredImage: string;
     featuredTarget: string;
+    sphereImage: string;
   };
   services: {
     badge: string;
@@ -140,6 +153,20 @@ export type PortfolioConfig = {
     particleWave: boolean;
     marquee: boolean;
     scrollReveal: boolean;
+    customCursor: boolean;
+    spotlight: boolean;
+  };
+  milestones: {
+    badge: string;
+    titleItalic: string;
+    titleSans: string;
+    items: MilestoneItem[];
+  };
+  testimonials: {
+    badge: string;
+    titleItalic: string;
+    titleSans: string;
+    items: TestimonialItem[];
   };
   folder: {
     title: string;
@@ -392,9 +419,9 @@ export function getPortfolioConfig(): PortfolioConfig {
 
   const sheetSpecs: { idx: number; code: string; title: string; detail: string; image: string; fallbackView: SheetViewType }[] = [
     { idx: 1, code: "File 01", title: "About Me", detail: "Identity · Bio · Contact", image: "/images/welcome_template.jpg", fallbackView: "about" },
-    { idx: 2, code: "File 02", title: "Skills", detail: "Stack · Cloud · AI · Systems", image: "/images/muichiro.jpeg", fallbackView: "skills" },
+    { idx: 2, code: "File 02", title: "Skills", detail: "Stack · Cloud · AI · Systems", image: "/images/sphere-glow.jpg", fallbackView: "skills" },
     { idx: 3, code: "File 03", title: "MuichiroXMusic", detail: "Full Bot Dossier · Commands · HQ", image: "/images/start.jpeg", fallbackView: "bot" },
-    { idx: 4, code: "File 04", title: "Experience", detail: "Timeline · Roles · Impact", image: "/images/music_template.png", fallbackView: "experience" },
+    { idx: 4, code: "File 04", title: "Experience", detail: "Timeline · Roles · Impact", image: "/images/mist-mountains.jpg", fallbackView: "experience" },
   ];
 
   const sheets: EnrichedFolderSheet[] = sheetSpecs.map((s) => {
@@ -453,7 +480,7 @@ export function getPortfolioConfig(): PortfolioConfig {
         "All-in-one Telegram Music, Groq AI, Moderation, Inline UNO & Demon Slayer Hunt platform tuned for 512 MB Docker containers.",
       tags: ["Python 3.13", "Pyrogram", "py-tgcalls", "Groq AI"],
       badge: "Production · Live",
-      image: "/images/start.jpeg",
+      image: "/images/music-studio.jpg",
       target: "file:bot",
     },
     {
@@ -462,7 +489,7 @@ export function getPortfolioConfig(): PortfolioConfig {
         "Basic-Auth FastAPI monitoring console with live RAM snapshots, GC trim trigger, error detective, SQLite integrity checks & CSV/JSON export.",
       tags: ["FastAPI", "SQLite", "Basic Auth", "Telemetry"],
       badge: "Observability",
-      image: "/images/music_template.png",
+      image: "/images/project-dashboard.jpg",
       target: "file:bot",
     },
     {
@@ -471,7 +498,7 @@ export function getPortfolioConfig(): PortfolioConfig {
         "Automated periodic character spawn RPG inside Telegram groups featuring 13 custom cards, economy store, badges, inventory & /top5 leaderboards.",
       tags: ["State Machine", "Pillow", "Neon PG", "Game Loop"],
       badge: "Interactive RPG",
-      image: "/images/muichiro.jpeg",
+      image: "/images/mist-mountains.jpg",
       target: "file:experience",
     },
   ];
@@ -611,8 +638,9 @@ export function getPortfolioConfig(): PortfolioConfig {
       featuredLabel: env("HERO_FEATURED_LABEL", "Featured (02)"),
       featuredTitle: env("HERO_FEATURED_TITLE", "MuichiroXMusic"),
       featuredSubtitle: env("HERO_FEATURED_SUBTITLE", "Voice Chat · Groq AI · Games · HQ"),
-      featuredImage: env("HERO_FEATURED_IMAGE", "/images/start.jpeg"),
+      featuredImage: env("HERO_FEATURED_IMAGE", "/images/project-dashboard.jpg"),
       featuredTarget: env("HERO_FEATURED_TARGET", "#dossier"),
+      sphereImage: env("HERO_SPHERE_IMAGE", "/images/hero-sphere.jpg"),
     },
     services: {
       badge: env("SERVICES_BADGE", "Our Services"),
@@ -701,6 +729,74 @@ export function getPortfolioConfig(): PortfolioConfig {
       particleWave: envBool("ENABLE_PARTICLE_WAVE", true),
       marquee: envBool("ENABLE_MARQUEE", true),
       scrollReveal: envBool("ENABLE_SCROLL_REVEAL", true),
+      customCursor: envBool("ENABLE_CUSTOM_CURSOR", true),
+      spotlight: envBool("ENABLE_SPOTLIGHT", true),
+    },
+    milestones: {
+      badge: env("MILESTONES_BADGE", "Highlights"),
+      titleItalic: env("MILESTONES_TITLE_ITALIC", "Key"),
+      titleSans: env("MILESTONES_TITLE_SANS", "Milestones"),
+      items: [
+        {
+          title: env("MILESTONE_1_TITLE", "MuichiroXMusic v2.x Webhook Architecture"),
+          category: env("MILESTONE_1_CATEGORY", "Voice · AI · Games Platform"),
+          year: env("MILESTONE_1_YEAR", "2026"),
+        },
+        {
+          title: env("MILESTONE_2_TITLE", "512 MB RAM Watchdog & GC Engine"),
+          category: env("MILESTONE_2_CATEGORY", "Render Docker Optimization"),
+          year: env("MILESTONE_2_YEAR", "2025"),
+        },
+        {
+          title: env("MILESTONE_3_TITLE", "Muichiro HQ & Owner Command Center"),
+          category: env("MILESTONE_3_CATEGORY", "FastAPI Telemetry Dashboard"),
+          year: env("MILESTONE_3_YEAR", "2025"),
+        },
+        {
+          title: env("MILESTONE_4_TITLE", "Inline UNO (4 Themes) & Demon Slayer Hunt"),
+          category: env("MILESTONE_4_CATEGORY", "Stateful Telegram Game Engines"),
+          year: env("MILESTONE_4_YEAR", "2024"),
+        },
+      ].filter((m) => m.title),
+    },
+    testimonials: {
+      badge: env("TESTIMONIALS_BADGE", "Community Notes"),
+      titleItalic: env("TESTIMONIALS_TITLE_ITALIC", "What People"),
+      titleSans: env("TESTIMONIALS_TITLE_SANS", "Say About the Bot"),
+      items: [
+        {
+          quote: env(
+            "TESTIMONIAL_1_QUOTE",
+            "MuichiroXMusic handles music, AI chat, and UNO nights in our group without ever lagging. The AutoPlay picks are insanely accurate.",
+          ),
+          author: env("TESTIMONIAL_1_AUTHOR", "Aarav K."),
+          role: env("TESTIMONIAL_1_ROLE", "Telegram Group Admin"),
+        },
+        {
+          quote: env(
+            "TESTIMONIAL_2_QUOTE",
+            "Cleanest inline menus and welcome cards I have seen on Telegram. Running all of that inside 512 MB RAM is wild engineering.",
+          ),
+          author: env("TESTIMONIAL_2_AUTHOR", "Riya S."),
+          role: env("TESTIMONIAL_2_ROLE", "Community Moderator"),
+        },
+        {
+          quote: env(
+            "TESTIMONIAL_3_QUOTE",
+            "Demon Slayer Hunt keeps our chat active every day—the badge system, store, and leaderboard feel like a real mini-RPG.",
+          ),
+          author: env("TESTIMONIAL_3_AUTHOR", "Kabir M."),
+          role: env("TESTIMONIAL_3_ROLE", "Group Member & Player"),
+        },
+        {
+          quote: env(
+            "TESTIMONIAL_4_QUOTE",
+            "The Owner HQ dashboard makes debugging and monitoring effortless. Everything from RAM trims to CSV exports is one click away.",
+          ),
+          author: env("TESTIMONIAL_4_AUTHOR", "Dev R."),
+          role: env("TESTIMONIAL_4_ROLE", "Bot Developer"),
+        },
+      ].filter((t) => t.quote),
     },
     folder: {
       title: env("FOLDER_TITLE", "File 01"),

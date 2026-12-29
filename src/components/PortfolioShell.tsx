@@ -5,6 +5,7 @@ import {
   AnimatePresence,
   motion,
   useMotionValue,
+  useScroll,
   useSpring,
   useTransform,
 } from "framer-motion";
@@ -13,12 +14,20 @@ import { BotDossier } from "@/components/BotDossier";
 import { ParticleWave } from "@/components/ParticleWave";
 import { ScrollRevealStatement } from "@/components/ScrollRevealStatement";
 import {
+  CountUpMetric,
+  CustomCursor,
+  Magnetic,
+  ScrollProgressBar,
+} from "@/components/AgenciyMotion";
+import {
   ContactSection,
   FaqSection,
+  MilestonesSection,
   ProcessSection,
   ProjectsSection,
   SectionPill,
   ServicesSection,
+  TestimonialsSection,
   resolveSheetViewIndex,
 } from "@/components/AgenciySections";
 import type { PortfolioConfig, SheetViewType } from "@/lib/envConfig";
@@ -67,6 +76,8 @@ export function PortfolioShell({ config }: { config: PortfolioConfig }) {
     statement,
     projects,
     process: processCfg,
+    milestones,
+    testimonials,
     faqs,
     contact,
     footer,
@@ -82,6 +93,17 @@ export function PortfolioShell({ config }: { config: PortfolioConfig }) {
   const [scrolled, setScrolled] = React.useState<boolean>(false);
   const [mobileNavOpen, setMobileNavOpen] = React.useState<boolean>(false);
   const viewerRef = React.useRef<HTMLDivElement | null>(null);
+  const heroRef = React.useRef<HTMLElement | null>(null);
+
+  // Scroll parallax for hero chrome sphere & display heading
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroSphereScrollY = useTransform(heroScroll, [0, 1], [0, 120]);
+  const heroSphereScale = useTransform(heroScroll, [0, 1], [1, 1.12]);
+  const heroTitleY = useTransform(heroScroll, [0, 1], [0, -48]);
+  const heroTitleOpacity = useTransform(heroScroll, [0, 0.78], [1, 0.15]);
 
   // Pointer parallax for the Agenciy chrome sphere
   const mouseX = useMotionValue(0);
@@ -157,6 +179,8 @@ export function PortfolioShell({ config }: { config: PortfolioConfig }) {
       className="min-h-screen overflow-x-clip text-[#f5f7f8]"
       style={{ backgroundColor: site.background }}
     >
+      <ScrollProgressBar tint={site.tint} />
+      <CustomCursor enabled={animations.customCursor} tint={site.tint} />
       {/* Adaptive Floating Agenciy Navbar */}
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
@@ -202,23 +226,27 @@ export function PortfolioShell({ config }: { config: PortfolioConfig }) {
 
           {/* Right actions */}
           <div className="flex items-center gap-2.5">
-            <a
-              href={bot.url}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-[#e7e7e7] backdrop-blur-md transition hover:border-[#62c8d4]/60 hover:text-white sm:inline-flex"
-            >
-              <Bot className="h-3.5 w-3.5 text-[#62c8d4]" />
-              Add Bot
-            </a>
+            <Magnetic strength={0.18}>
+              <a
+                href={bot.url}
+                target="_blank"
+                rel="noreferrer"
+                className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-[#e7e7e7] backdrop-blur-md transition hover:border-[#62c8d4]/60 hover:text-white sm:inline-flex"
+              >
+                <Bot className="h-3.5 w-3.5 text-[#62c8d4]" />
+                Add Bot
+              </a>
+            </Magnetic>
 
-            <a
-              href={site.navCtaUrl}
-              className="group hidden items-center gap-2 rounded-full bg-[#f0f0f0] px-4 py-2 text-xs font-medium text-black transition hover:bg-white sm:inline-flex"
-            >
-              {site.navCtaLabel}
-              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-            </a>
+            <Magnetic strength={0.2}>
+              <a
+                href={site.navCtaUrl}
+                className="group hidden items-center gap-2 rounded-full bg-[#f0f0f0] px-4 py-2 text-xs font-medium text-black transition hover:bg-white sm:inline-flex"
+              >
+                {site.navCtaLabel}
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </a>
+            </Magnetic>
 
             <button
               type="button"
@@ -283,6 +311,7 @@ export function PortfolioShell({ config }: { config: PortfolioConfig }) {
       {/* 1. AGENCIY EDITORIAL HERO                                         */}
       {/* ================================================================= */}
       <section
+        ref={heroRef}
         onMouseMove={onHeroMouseMove}
         className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden border-b border-white/10 bg-black pt-28 pb-8 sm:pt-32"
       >
@@ -294,21 +323,42 @@ export function PortfolioShell({ config }: { config: PortfolioConfig }) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
-            background: `radial-gradient(45% 38% at 50% 82%, ${site.tint}1c, transparent 70%)`,
+            background: `radial-gradient(45% 38% at 50% 82%, ${site.tint}22, transparent 70%)`,
           }}
         />
 
-        {/* Glossy Dark Chrome Sphere Centerpiece */}
+        {/* Faceted Dark Chrome Sphere Image Centerpiece (with pointer + scroll parallax) */}
         <motion.div
           aria-hidden="true"
-          style={{ x: sphereX, y: sphereY }}
-          className="pointer-events-none absolute bottom-[-210px] left-1/2 h-[420px] w-[420px] -translate-x-1/2 sm:bottom-[-280px] sm:h-[580px] sm:w-[580px] lg:bottom-[-310px] lg:h-[650px] lg:w-[650px]"
+          style={{
+            x: sphereX,
+            y: animations.scrollReveal ? heroSphereScrollY : sphereY,
+            scale: animations.scrollReveal ? heroSphereScale : 1,
+          }}
+          className="pointer-events-none absolute bottom-[-160px] left-1/2 h-[420px] w-[720px] -translate-x-1/2 sm:bottom-[-200px] sm:h-[560px] sm:w-[980px] lg:bottom-[-220px] lg:h-[640px] lg:w-[1160px]"
         >
-          <div className="ag-chrome-sphere h-full w-full" />
+          <img
+            src={agenciyHero.sphereImage}
+            alt=""
+            className="h-full w-full object-cover object-top opacity-80 mix-blend-screen [mask-image:radial-gradient(ellipse_62%_78%_at_50%_72%,black_32%,transparent_80%)]"
+          />
+          <div
+            className="pointer-events-none absolute inset-0 rounded-full opacity-35"
+            style={{
+              background: `radial-gradient(circle at 50% 60%, ${site.tint}30, transparent 62%)`,
+            }}
+          />
         </motion.div>
 
         {/* Top row: Giant Display H1 + Right Statement */}
-        <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:items-start">
+        <motion.div
+          style={
+            animations.scrollReveal
+              ? { y: heroTitleY, opacity: heroTitleOpacity }
+              : undefined
+          }
+          className="relative z-10 mx-auto grid w-full max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:items-start"
+        >
           <motion.div
             initial={animations.scrollReveal ? { opacity: 0, y: 26 } : false}
             animate={{ opacity: 1, y: 0 }}
@@ -370,7 +420,7 @@ export function PortfolioShell({ config }: { config: PortfolioConfig }) {
               </div>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
 
         {/* Bottom row: We Do + Marquee | Scroll Pill | Featured Card */}
         <div className="relative z-10 mx-auto mt-16 grid w-full max-w-7xl items-end gap-8 px-5 sm:px-8 lg:mt-24 lg:grid-cols-12">
@@ -411,13 +461,21 @@ export function PortfolioShell({ config }: { config: PortfolioConfig }) {
 
           {/* Bottom Center: Scroll Down Pill */}
           <div className="hidden justify-center lg:col-span-2 lg:flex">
-            <a
-              href="#dossier"
-              aria-label="Scroll to interactive dossier"
-              className="group flex h-10 w-16 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white/80 backdrop-blur-md transition hover:border-white/50 hover:text-white"
-            >
-              <ChevronDown className="h-4.5 w-4.5 transition-transform duration-300 group-hover:translate-y-0.5" />
-            </a>
+            <Magnetic strength={0.25}>
+              <a
+                href="#dossier"
+                aria-label="Scroll to interactive dossier"
+                className="group flex h-10 w-16 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white/80 backdrop-blur-md transition hover:border-white/50 hover:text-white"
+              >
+                <motion.span
+                  animate={{ y: [0, 3, 0] }}
+                  transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+                  className="inline-flex"
+                >
+                  <ChevronDown className="h-4.5 w-4.5" />
+                </motion.span>
+              </a>
+            </Magnetic>
           </div>
 
           {/* Bottom Right: Featured Preview Card */}
@@ -484,22 +542,24 @@ export function PortfolioShell({ config }: { config: PortfolioConfig }) {
           </p>
         </div>
 
-        <FrostedFolderLookbook
-          title={folder.title}
-          subtitle={folder.subtitle}
-          line={folder.line}
-          footer={folder.footer}
-          wordmark={folder.wordmark}
-          sheets={folder.sheets}
-          openLabel={folder.openLabel}
-          closeLabel={folder.closeLabel}
-          tint={site.tint}
-          paper={site.paper}
-          background="#050606"
-          activeSheet={activeFile}
-          onSheetClick={(idx) => openFile(idx, true)}
-          height="74svh"
-        />
+        <div data-cursor="VIEW">
+          <FrostedFolderLookbook
+            title={folder.title}
+            subtitle={folder.subtitle}
+            line={folder.line}
+            footer={folder.footer}
+            wordmark={folder.wordmark}
+            sheets={folder.sheets}
+            openLabel={folder.openLabel}
+            closeLabel={folder.closeLabel}
+            tint={site.tint}
+            paper={site.paper}
+            background="#050606"
+            activeSheet={activeFile}
+            onSheetClick={(idx) => openFile(idx, true)}
+            height="74svh"
+          />
+        </div>
 
         {/* 4-File Selector Bar + Smooth Animated Document Viewer */}
         <div
@@ -881,7 +941,7 @@ export function PortfolioShell({ config }: { config: PortfolioConfig }) {
             {statement.metrics.map((m) => (
               <div key={m.label} className="px-6 py-8 text-center">
                 <p className="ag-gradient-text text-4xl font-semibold tracking-tight sm:text-5xl">
-                  {m.value}
+                  <CountUpMetric value={m.value} />
                 </p>
                 <p className="mt-2 text-xs tracking-[0.14em] text-[#9c9c9c] uppercase">
                   {m.label}
@@ -899,12 +959,31 @@ export function PortfolioShell({ config }: { config: PortfolioConfig }) {
         projects={projects}
         onNavigateTarget={handleNavigateTarget}
         reveal={animations.scrollReveal}
+        spotlight={animations.spotlight}
       />
 
       {/* ================================================================= */}
       {/* 6. AGENCIY PROCESS (/01 - /04)                                    */}
       {/* ================================================================= */}
       <ProcessSection process={processCfg} reveal={animations.scrollReveal} />
+
+      {/* ================================================================= */}
+      {/* 6B. AGENCIY MILESTONES (HAIRLINE TABLE)                           */}
+      {/* ================================================================= */}
+      <MilestonesSection
+        milestones={milestones}
+        reveal={animations.scrollReveal}
+      />
+
+      {/* ================================================================= */}
+      {/* 6C. AGENCIY TESTIMONIALS (FLOATING CARDS OVER PARTICLE WAVE)      */}
+      {/* ================================================================= */}
+      <TestimonialsSection
+        testimonials={testimonials}
+        particleWave={animations.particleWave}
+        tint={site.tint}
+        reveal={animations.scrollReveal}
+      />
 
       {/* ================================================================= */}
       {/* 7. AGENCIY FAQs ACCORDION                                         */}
