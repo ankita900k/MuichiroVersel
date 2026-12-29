@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { motion } from "framer-motion";
 import {
   BOT_CATEGORIES,
   BOT_ENDPOINTS,
@@ -191,14 +192,21 @@ export function BotDossier({ bot }: { bot: PortfolioConfig["bot"] }) {
               key={tab.id}
               type="button"
               onClick={() => setSubTab(tab.id)}
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium tracking-wide transition ${
+              className={`relative inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium tracking-wide transition ${
                 active
-                  ? "border border-[#62c8d4] bg-[#62c8d4]/15 text-[#f1fbfc]"
-                  : "border border-[#62c8d4]/15 bg-[#0c1316] text-[#dff3f6]/70 hover:border-[#62c8d4]/40 hover:text-[#f1fbfc]"
+                  ? "text-[#f1fbfc]"
+                  : "border border-white/10 bg-[#0c1316] text-[#dff3f6]/70 hover:border-[#62c8d4]/40 hover:text-[#f1fbfc]"
               }`}
             >
-              <Icon className="h-3.5 w-3.5 text-[#62c8d4]" />
-              {tab.label}
+              {active && (
+                <motion.span
+                  layoutId="botSubTabPill"
+                  transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                  className="pointer-events-none absolute inset-0 rounded-lg border border-[#62c8d4]/70 bg-[#62c8d4]/15"
+                />
+              )}
+              <Icon className="relative z-10 h-3.5 w-3.5 text-[#62c8d4]" />
+              <span className="relative z-10">{tab.label}</span>
             </button>
           );
         })}
