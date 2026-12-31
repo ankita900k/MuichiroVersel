@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { getPortfolioConfig } from "@/lib/envConfig";
 import "./globals.css";
 
@@ -43,6 +44,7 @@ export default function RootLayout({
     >
       <body className="antialiased selection:bg-[#62c8d4]/30 selection:text-[#f1fbfc]">
         {children}
+        <SpeedInsights />
       </body>
     </html>
   );
